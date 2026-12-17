@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ph1001_figure1 人時與發生率</title>
+<style>
+body{font-family:-apple-system,"PingFang TC",sans-serif;margin:24px;color:#222}
+.row{margin:8px 0;font-size:16px}
+input[type=range]{width:280px;vertical-align:middle}
+#out{font-size:18px;margin:14px 0;line-height:1.7}
+svg{width:100%;max-width:900px;height:400px;border:1px solid #ddd;display:block;margin-top:8px}
+.big{font-size:22px;font-weight:600;color:#d1495b}
+</style>
+<h2>ph1001_figure1　人時與發生率</h2>
+<div class="row">A 追蹤 <input id="sa" type="range" min="0.5" max="5" step="0.5" value="5"><span id="va"></span></div>
+<div class="row">B 追蹤 <input id="sb" type="range" min="0.5" max="5" step="0.5" value="1"><span id="vb"></span></div>
+<div class="row">C 追蹤 <input id="sc" type="range" min="0.5" max="5" step="0.5" value="2"><span id="vc"></span></div>
+<div class="row">D 追蹤 <input id="sd" type="range" min="0.5" max="5" step="0.5" value="5"><span id="vd"></span></div>
+<div class="row">E 追蹤 <input id="se" type="range" min="0.5" max="5" step="0.5" value="4"><span id="ve"></span></div>
+<div id="out"></div>
+<svg id="plot" viewBox="0 0 900 400"></svg>
+<script>
+const ids=['a','b','c','d','e'], names=['A','B','C','D','E'];
+const W=900, x0=70, perY=(W-140)/5, caseIdx=2;
+function draw(){
+  const yrs=ids.map(i=>+document.getElementById('s'+i).value);
+  ids.forEach((id,k)=>document.getElementById('v'+id).textContent=' '+yrs[k].toFixed(1)+' 年');
+  const total=yrs.reduce((a,b)=>a+b,0);
+  document.getElementById('out').innerHTML=
+    '總人年 '+total.toFixed(1)+'　｜　新發個案 1 人<br>'
+   +'<span class="big">發生百分比 '+(100/5).toFixed(0)+'%</span>　｜　發生率 '+(100/total).toFixed(1)+' 每 100 人年';
+  let s='<line x1="'+x0+'" y1="345" x2="'+(x0+5*perY)+'" y2="345" stroke="#999"/>';
+  for(let t=0;t<=5;t++){
+    const x=x0+t*perY;
+    s+='<line x1="'+x+'" y1="345" x2="'+x+'" y2="350" stroke="#999"/>'
+      +'<text x="'+x+'" y="366" text-anchor="middle" font-size="12" fill="#666">'+t+'</text>';
+  }
+  s+='<text x="'+(x0+5*perY+10)+'" y="366" font-size="12" fill="#666">年</text>';
+  yrs.forEach((y,k)=>{
+    const yy=45+k*55;
+    s+='<text x="30" y="'+(yy+18)+'" font-size="15">'+names[k]+'</text>';
+    s+='<rect x="'+x0+'" y="'+yy+'" width="'+Math.max(y*perY,1)+'" height="24" fill="#9ecae1"/>';
+    if(k===caseIdx){
+      s+='<circle cx="'+(x0+y*perY)+'" cy="'+(yy+12)+'" r="7" fill="#d1495b"/>'
+        +'<text x="'+(x0+y*perY+12)+'" y="'+(yy+16)+'" font-size="12" fill="#d1495b">新發個案</text>';
+    }else{
+      s+='<text x="'+(x0+y*perY+8)+'" y="'+(yy+16)+'" font-size="12" fill="#777">追蹤結束</text>';
+    }
+  });
+  document.getElementById('plot').innerHTML=s;
+}
+ids.forEach(i=>document.getElementById('s'+i).oninput=draw);
+draw();
+</script>

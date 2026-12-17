@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ph1001_figure4 粗死亡率與直接標準化</title>
+<style>
+body{font-family:-apple-system,"PingFang TC",sans-serif;margin:24px;color:#222}
+.row{margin:6px 0;font-size:14px}
+input[type=range]{width:200px;vertical-align:middle}
+.pop{display:flex;gap:24px;flex-wrap:wrap;margin-top:12px}
+.pcard{border:1px solid #ddd;border-radius:8px;padding:12px 16px;min-width:300px}
+.seg{height:22px;display:flex;border-radius:4px;overflow:hidden;margin:8px 0}
+.seg div{display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.c1{background:#4c72b0}.c2{background:#dd8452}.c3{background:#55a868}
+.rate{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.rcard{border:1px solid #ddd;border-radius:8px;padding:10px 14px;width:260px}
+.num{font-size:24px;font-weight:600;color:#d1495b}
+.bar{height:14px;background:#eee;border-radius:7px;margin:6px 0;overflow:hidden}
+.fill{height:100%;background:#d1495b}
+.calc{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#444;line-height:1.5;margin-top:4px}
+</style>
+<h2>ph1001_figure4　粗死亡率與直接標準化</h2>
+<div class="pop">
+ <div class="pcard"><b>P1</b>　總人口 <span id="tot1"></span>
+  <div class="row">0–44 歲 <input id="p1a" type="range" min="0" max="200" step="5" value="100"></div>
+  <div class="row">45–64 歲 <input id="p1b" type="range" min="0" max="200" step="5" value="90"></div>
+  <div class="row">65 歲以上 <input id="p1c" type="range" min="0" max="200" step="5" value="110"></div>
+  <div class="seg" id="struct1"></div>
+  <div class="calc">年齡別死亡率　5%　11%　14%</div>
+ </div>
+ <div class="pcard"><b>P2</b>　總人口 <span id="tot2"></span>
+  <div class="row">0–44 歲 <input id="p2a" type="range" min="0" max="200" step="5" value="165"></div>
+  <div class="row">45–64 歲 <input id="p2b" type="range" min="0" max="200" step="5" value="75"></div>
+  <div class="row">65 歲以上 <input id="p2c" type="range" min="0" max="200" step="5" value="60"></div>
+  <div class="seg" id="struct2"></div>
+  <div class="calc">年齡別死亡率　6%　13%　17%</div>
+ </div>
+</div>
+<div class="rate" id="cards"></div>
+<div class="calc">長條刻度　0 到 20 每 100 人　｜　標準人口　每層 1000 人　共 3000</div>
+<script>
+const r1=[5,11,14], r2=[6,13,17], std=[1000,1000,1000];
+const E=id=>document.getElementById(id);
+const popOf=p=>['a','b','c'].map(k=>+E(p+k).value);
+function crude(pop,rate){const tot=pop.reduce((a,b)=>a+b,0)||1;
+  return pop.reduce((s,v,i)=>s+v*rate[i]/100,0)/tot*100;}
+function stdRate(rate){const tot=std.reduce((a,b)=>a+b,0);
+  return std.reduce((s,v,i)=>s+v*rate[i]/100,0)/tot*100;}
+function segs(pop){const tot=pop.reduce((a,b)=>a+b,0)||1;
+  return pop.map((v,i)=>`<div class="c${i+1}" style="width:${v/tot*100}%">${v}</div>`).join('');}
+function card(t,v,calc){return `<div class="rcard"><div>${t}</div><div class="num">${v}</div>
+  <div class="bar"><div class="fill" style="width:${Math.min(100,v/20*100)}%"></div></div>
+  <div class="calc">${calc}</div></div>`;}
+function draw(){
+  const p1=popOf('p1'), p2=popOf('p2');
+  const c1=crude(p1,r1), c2=crude(p2,r2), s1=stdRate(r1), s2=stdRate(r2);
+  E('struct1').innerHTML=segs(p1); E('struct2').innerHTML=segs(p2);
+  E('tot1').textContent=p1.reduce((a,b)=>a+b,0); E('tot2').textContent=p2.reduce((a,b)=>a+b,0);
+  const expr=(pop,rate)=>'('+pop.map((v,i)=>v+'×'+rate[i]+'%').join(' + ')+') ÷ '+(pop.reduce((a,b)=>a+b,0)||1)+' × 100';
+  E('cards').innerHTML=
+   card('粗死亡率 P1', c1.toFixed(1), expr(p1,r1)+' = '+c1.toFixed(1))
+  +card('粗死亡率 P2', c2.toFixed(1), expr(p2,r2)+' = '+c2.toFixed(1))
+  +card('年齡標準化死亡率 P1', s1.toFixed(1), '(1000×5% + 1000×11% + 1000×14%) ÷ 3000 × 100 = '+s1.toFixed(1))
+  +card('年齡標準化死亡率 P2', s2.toFixed(1), '(1000×6% + 1000×13% + 1000×17%) ÷ 3000 × 100 = '+s2.toFixed(1));
+}
+['p1a','p1b','p1c','p2a','p2b','p2c'].forEach(id=>E(id).oninput=draw);
+draw();
+</script>

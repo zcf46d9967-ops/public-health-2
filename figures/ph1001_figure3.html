@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ph1001_figure3 死亡率 致死率 死亡分率</title>
+<style>
+body{font-family:-apple-system,"PingFang TC",sans-serif;margin:24px;color:#222}
+.row{margin:10px 0;font-size:16px}
+input[type=range]{width:300px;vertical-align:middle}
+.cards{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px}
+.card{border:1px solid #ddd;border-radius:8px;padding:12px 16px;width:260px}
+.num{font-size:26px;font-weight:600;color:#d1495b}
+.bar{height:16px;background:#eee;border-radius:8px;margin-top:8px;overflow:hidden}
+.fill{height:100%;background:#d1495b;border-radius:8px}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:#888;margin-top:2px}
+.calc{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#444;margin-top:8px;line-height:1.6}
+</style>
+<h2>ph1001_figure3　死亡率、致死率、死亡分率</h2>
+<div class="row">總人口　<b>100,000</b></div>
+<div class="row">一年內得病人數 <input id="cases" type="range" min="1" max="200" step="1" value="20"> <span id="casesv"></span></div>
+<div class="row">其中死亡人數 <input id="deaths" type="range" min="0" max="200" step="1" value="18"> <span id="deathsv"></span></div>
+<div class="row">全村總死亡人數 <input id="alld" type="range" min="1" max="2000" step="1" value="200"> <span id="alldv"></span></div>
+<div class="cards" id="out"></div>
+<script>
+const pop=100000;
+const cEl=document.getElementById('cases'), dEl=document.getElementById('deaths'), aEl=document.getElementById('alld');
+const cv=document.getElementById('casesv'), dv=document.getElementById('deathsv'), av=document.getElementById('alldv');
+const out=document.getElementById('out');
+function draw(){
+  let c=+cEl.value, d=+dEl.value, a=+aEl.value;
+  dEl.max=c; if(d>c){d=c; dEl.value=d;}
+  if(a<d){a=d; aEl.value=a;}
+  cv.textContent=c; dv.textContent=d; av.textContent=a;
+  const mr=+(d/pop*100000).toFixed(1), cf=+(d/c*100).toFixed(1), pm=+(d/a*100).toFixed(1);
+  const card=(title,num,pct,scaleL,scaleR,calc)=>`
+    <div class="card"><div>${title}</div><div class="num">${num}</div>
+      <div class="bar"><div class="fill" style="width:${Math.min(100,pct)}%"></div></div>
+      <div class="scale"><span>${scaleL}</span><span>${scaleR}</span></div>
+      <div class="calc">${calc}</div></div>`;
+  out.innerHTML=
+    card('死亡率 mortality rate', mr+' 每十萬', mr, '0', '100 每十萬',
+         '死亡數 ÷ 總人口 × 100,000<br>'+d+' ÷ 100,000 × 100,000 = '+mr)
+   +card('致死率 case fatality rate', cf+'%', cf, '0', '100%',
+         '死亡數 ÷ 得病數 × 100<br>'+d+' ÷ '+c+' × 100 = '+cf)
+   +card('死亡分率 proportionate mortality', pm+'%', pm, '0', '100%',
+         '死亡數 ÷ 總死亡數 × 100<br>'+d+' ÷ '+a+' × 100 = '+pm);
+}
+[cEl,dEl,aEl].forEach(e=>e.oninput=draw); draw();
+</script>

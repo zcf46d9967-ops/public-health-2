@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ph1001_figure2 盛行率 發生率 病程</title>
+<style>
+body{font-family:-apple-system,"PingFang TC",sans-serif;margin:24px;color:#222}
+.row{margin:12px 0;font-size:16px}
+input[type=range]{width:320px;vertical-align:middle}
+svg{width:100%;max-width:900px;height:420px;border:1px solid #ddd;display:block;margin-top:12px}
+#out{font-size:18px;margin-top:10px}
+b{color:#d1495b}
+</style>
+<h2>ph1001_figure2　盛行率 ＝ 發生率 × 病程</h2>
+<div class="row">發生率 <input id="inc" type="range" min="1" max="50" step="1" value="5"> <span id="incv"></span> 每千人年</div>
+<div class="row">平均病程 <input id="dur" type="range" min="0.1" max="30" step="0.1" value="2"> <span id="durv"></span> 年</div>
+<div id="out"></div>
+<svg id="plot" viewBox="0 0 900 420"></svg>
+<script>
+const W=900,H=420,P=55;
+const incEl=document.getElementById('inc'), durEl=document.getElementById('dur');
+const incvEl=document.getElementById('incv'), durvEl=document.getElementById('durv');
+const outEl=document.getElementById('out'), plotEl=document.getElementById('plot');
+function draw(){
+  const I=+incEl.value, D=+durEl.value, inc=I/1000;
+  incvEl.textContent=I; durvEl.textContent=D.toFixed(1);
+  const Pss=inc*D/(1+inc*D);
+  outEl.innerHTML='穩態盛行率 <b>'+(Pss*100).toFixed(1)+'%</b>　發生率乘病程 '+(inc*D*100).toFixed(1)+'%'+(Pss>0.3?'　族群超過三分之一都有病':'');
+  const T=Math.max(10,D*5), pts=[];
+  for(let t=0;t<=T;t+=T/400) pts.push([t,Pss*(1-Math.exp(-t/D))]);
+  const maxP=Math.max(Pss,0.0001)*1.15;
+  const X=t=>P+(W-2*P)*t/T, Y=p=>H-P-(H-2*P)*Math.min(p,maxP)/maxP;
+  let d='';
+  pts.forEach(([t,p],i)=>{ d+=(i?'L':'M')+X(t).toFixed(1)+','+Y(p).toFixed(1); });
+  plotEl.innerHTML=
+   `<line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#999"/>
+    <line x1="${P}" y1="${P}" x2="${P}" y2="${H-P}" stroke="#999"/>
+    <line x1="${P}" y1="${Y(Pss)}" x2="${W-P}" y2="${Y(Pss)}" stroke="#bbb" stroke-dasharray="5 5"/>
+    <text x="${W-P}" y="${Y(Pss)-8}" text-anchor="end" font-size="12" fill="#777">穩態 ${(Pss*100).toFixed(1)}%</text>
+    <path d="${d}" fill="none" stroke="#d1495b" stroke-width="3"/>
+    <text x="${W-P}" y="${H-P+22}" text-anchor="end" font-size="13">年</text>
+    <text x="${P+8}" y="${P+4}" font-size="13">盛行率</text>`;
+}
+incEl.oninput=draw; durEl.oninput=draw; draw();
+</script>
