@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ph_figure05-4｜粗死亡率與年齡標準化</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fff; color:#222; font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
+  #app { display:grid; grid-template-columns:58fr 42fr; gap:18px; max-width:1200px; margin:0 auto; padding:18px 24px 16px; }
+  #left { display:flex; flex-direction:column; min-width:0; }
+  .tag { font-size:15px; font-weight:700; color:#9a9a9a; letter-spacing:.2px; }
+  h1 { font-size:16px; font-weight:700; margin:2px 0 6px; color:#222; line-height:1.4; }
+  .readout { font-size:12.5px; color:#555; margin-bottom:2px; }
+  .readout b { font-weight:700; color:#2980b9; }
+  #chart { width:100%; height:auto; display:block; }
+  .calc { border-top:1px solid #eeeeee; margin-top:2px; padding-top:10px; font-size:12.5px; line-height:1.9; }
+  .calc .row { display:grid; grid-template-columns:78px 1fr; gap:6px; align-items:start; }
+  .calc .lbl { color:#7f8c8d; font-weight:600; }
+  .calc .val { color:#222; font-weight:600; }
+  .calc .rate { color:#2980b9; font-weight:700; }
+  .note { margin-top:8px; padding:8px 10px; background:#fafafa; border-left:3px solid #27ae60; border-radius:0 6px 6px 0; font-size:12.5px; line-height:1.7; color:#444; }
+  .slider-wrap { border-top:1px solid #eeeeee; padding:10px 4px 2px; }
+  .slider-wrap label { font-size:12.5px; font-weight:600; display:block; margin-bottom:6px; }
+  #ageVal { font-weight:700; color:#c0392b; }
+  input[type=range] { width:100%; accent-color:#2980b9; }
+  #panel { display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .card { border:1px solid #eeeeee; border-radius:10px; padding:12px 14px; background:#fff; }
+  .card h2 { font-size:12.5px; font-weight:700; margin:0 0 8px; color:#222; }
+  .line { font-size:12.5px; line-height:1.75; margin:0; }
+  .line + .line { margin-top:4px; }
+  .k { font-weight:700; color:#2980b9; }
+  .muted { color:#7f8c8d; }
+  .terms { list-style:none; padding:0; margin:0; font-size:12.5px; line-height:1.75; }
+  .terms li { margin:0 0 5px; }
+  @media (max-width:820px){ #app{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="left">
+    <div class="tag">ph_figure05-4</div>
+    <h1>粗死亡率會被年齡結構影響：年齡結構不同，先標準化再比</h1>
+    <div class="readout">粗死亡率 <b id="crudeOut">18.5</b>／1000　｜　年齡標準化死亡率 <b>27.5</b>／1000</div>
+    <svg id="chart" viewBox="0 0 620 260" role="img" aria-label="人口結構與粗死亡率、年齡別死亡率"></svg>
+
+    <div class="calc">
+      <div class="row"><div class="lbl">粗死亡率</div><div class="val" id="crudeLine">70% × 5.0 ＋ 30% × 50.0 ＝ 3.5 ＋ 15.0 ＝ 18.5／1000</div></div>
+      <div class="row"><div class="lbl">標準化</div><div class="rate" id="stdLine">50% × 5.0 ＋ 50% × 50.0 ＝ 2.5 ＋ 25.0 ＝ 27.5／1000</div></div>
+    </div>
+
+    <div class="note">
+      年輕層與老年層的死亡率固定不動；拉滑桿只改人口比例。粗死亡率會跟著老年比例變高或變低，所以兩個年齡結構不同的城市不能直接比粗死亡率，要用同一套標準人口（本圖 50%／50%）算過才行。
+    </div>
+
+    <div class="slider-wrap">
+      <label for="age">老年人口比例：<span id="ageVal">30%</span></label>
+      <input id="age" type="range" min="0" max="100" step="1" value="30">
+    </div>
+  </div>
+
+  <aside id="panel">
+    <div class="card">
+      <h2>公式與數值</h2>
+      <p class="line"><span class="muted">粗死亡率　</span>各年齡層死亡率 × 該年齡層人口比例，再加總</p>
+      <p class="line"><span class="muted">直接標準化</span>各年齡層死亡率 × 標準人口比例，再加總</p>
+      <p class="line"><span class="muted">本圖標準人口</span>50% 年輕 ＋ 50% 老年（固定）</p>
+    </div>
+    <div class="card">
+      <h2>名詞在這裡</h2>
+      <ul class="terms">
+        <li><b>粗死亡率：</b>全部死亡 ÷ 總人口；沒有分年齡，會被年齡結構影響。</li>
+        <li><b>年齡別死亡率：</b>該年齡層死亡 ÷ 該年齡層人口。</li>
+        <li><b>直接標準化：</b>用同一個標準人口的年齡比例，重新加權算總率。</li>
+        <li><b>標準人口：</b>比較時大家共用的人口結構（本圖 50% 年輕、50% 老年）。</li>
+        <li><b>年齡標準化死亡率：</b>用標準人口算出的總率；可以拿來互相比較。</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+<script>
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.getElementById('chart');
+  function el(tag,a){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e;}
+  function tx(x,y,s,a){const t=el('text',Object.assign({x,y,'font-size':11,fill:'#7f8c8d'},a||{}));t.textContent=s;svg.appendChild(t);return t;}
+
+  const AX0=20, AW=570;
+
+  tx(20,18,'你的人口結構（可拉滑桿改比例）',{'font-size':12.5,fill:'#555','font-weight':600});
+  const yRect=el('rect',{x:AX0,y:26,width:0,height:24,rx:4,fill:'#2980b9'});
+  const oRect=el('rect',{x:AX0,y:26,width:0,height:24,rx:4,fill:'#c0392b'});
+  svg.appendChild(yRect); svg.appendChild(oRect);
+  const yText=tx(AX0,43,'',{'font-size':12,fill:'#fff','text-anchor':'middle','font-weight':600});
+  const oText=tx(AX0,43,'',{'font-size':12,fill:'#fff','text-anchor':'middle','font-weight':600});
+
+  tx(20,68,'標準人口（固定，用來公平比較）',{'font-size':12.5,fill:'#555','font-weight':600});
+  svg.appendChild(el('rect',{x:AX0,y:78,width:AW/2,height:18,rx:4,fill:'#2980b9'}));
+  svg.appendChild(el('rect',{x:AX0+AW/2,y:78,width:AW/2,height:18,rx:4,fill:'#c0392b'}));
+  tx(AX0+AW/4,91,'年輕 50%',{'font-size':11,fill:'#fff','text-anchor':'middle'});
+  tx(AX0+AW*3/4,91,'老年 50%',{'font-size':11,fill:'#fff','text-anchor':'middle'});
+
+  tx(120,116,'每 1000 人的死亡數（0–60）',{'font-size':11.5,fill:'#555','font-weight':600});
+
+  const X0=120,X1=590,W=X1-X0,SCALE=60;
+  const rows=[
+    {y:124,label:'粗死亡率',val:18.5,color:'#7f8c8d',id:'crude'},
+    {y:158,label:'年輕層',val:5,color:'#2980b9',id:'young'},
+    {y:192,label:'老年層',val:50,color:'#c0392b',id:'old'}
+  ];
+  const bars={};
+  rows.forEach(r=>{
+    tx(110,r.y+15,r.label,{'text-anchor':'end','font-size':12.5,fill:'#222','font-weight':600});
+    svg.appendChild(el('rect',{x:X0,y:r.y,width:W,height:22,rx:3,fill:'#f1f1f1'}));
+    const fg=el('rect',{x:X0,y:r.y,width:W*r.val/SCALE,height:22,rx:3,fill:r.color});
+    svg.appendChild(fg);
+    const vt=tx(X0+W*r.val/SCALE+6,r.y+15,r.val.toFixed(1)+'／1000',{'font-size':12,'font-weight':700,fill:r.color});
+    bars[r.id]={fg,vt,r};
+  });
+
+  const stdX=X0+W*27.5/SCALE;
+  svg.appendChild(el('line',{x1:stdX,x2:stdX,y1:118,y2:218,stroke:'#27ae60','stroke-width':1.5,'stroke-dasharray':'5 4'}));
+  tx(stdX+4,114,'標準化 27.5',{'font-size':11.5,fill:'#27ae60','font-weight':700});
+
+  svg.appendChild(el('line',{x1:X0,x2:X1,y1:222,y2:222,stroke:'#bdbdbd','stroke-width':1}));
+  [0,10,20,30,40,50,60].forEach(v=>{
+    tx(X0+W*v/SCALE,240,String(v),{'text-anchor':'middle'});
+  });
+
+  const age=document.getElementById('age');
+  function update(){
+    const p=Number(age.value);
+    const yp=100-p;
+    const yw=AW*yp/100;
+    yRect.setAttribute('width',yw);
+    oRect.setAttribute('x',AX0+yw);
+    oRect.setAttribute('width',AW*p/100);
+    yText.setAttribute('x',AX0+yw/2);
+    yText.textContent='年輕 '+yp+'%';
+    yText.setAttribute('display', yw>58?'':'none');
+    oText.setAttribute('x',AX0+yw+(AW*p/100)/2);
+    oText.textContent='老年 '+p+'%';
+    oText.setAttribute('display', (AW*p/100)>58?'':'none');
+
+    const crude=(yp*5+p*50)/100;
+    const cw=W*crude/SCALE;
+    bars.crude.fg.setAttribute('width',cw);
+    bars.crude.vt.setAttribute('x',X0+cw+6);
+    bars.crude.vt.textContent=crude.toFixed(1)+'／1000';
+    document.getElementById('crudeOut').textContent=crude.toFixed(1);
+    document.getElementById('ageVal').textContent=p+'%';
+    document.getElementById('crudeLine').textContent=yp+'% × 5.0 ＋ '+p+'% × 50.0 ＝ '+(yp*5/100).toFixed(1)+' ＋ '+(p*50/100).toFixed(1)+' ＝ '+crude.toFixed(1)+'／1000';
+  }
+  age.addEventListener('input',update);
+  update();
+})();
+</script>
+</body>
+</html>
